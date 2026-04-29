@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="move" />
+  <meta name="theme-color" content="#050608" />
+  <title>move</title>
+  <style>
+    :root {
+      --bg: #050608;
+      --bg2: #0a0d12;
+      --card: rgba(255,255,255,.075);
+      --card2: rgba(255,255,255,.115);
+      --glass: rgba(15,18,24,.72);
+      --line: rgba(255,255,255,.12);
+      --line2: rgba(255,255,255,.2);
+      --text: #f7f8fb;
+      --sub: #a2aab8;
+      --dim: #687180;
+      --green: #c8ff38;
+      --mint: #47ffb6;
+      --blue: #73a7ff;
+      --pink: #ff6fb1;
+      --orange: #ffb35c;
+      --red: #ff6262;
+      --radius-xl: 34px;
+      --radius-lg: 26px;
+      --radius-md: 20px;
+      --shadow: 0 26px 80px rgba(0,0,0,.5);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { margin: 0; min-height: 100%; background: #020304; color: var(--text); }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .iphone-frame {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% -10%, rgba(200,255,56,.22), transparent 30%),
+        radial-gradient(circle at 90% 12%, rgba(71,255,182,.12), transparent 30%),
+        radial-gradient(circle at 30% 100%, rgba(115,167,255,.12), transparent 36%),
+        #030406;
+    }
+
+    .app {
+      width: 393px;
+      min-height: 852px;
+      max-width: 100%;
+      position: relative;
+      overflow-x: hidden;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px 104px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.045), transparent 16%),
+        radial-gradient(circle at 50% 0%, rgba(200,255,56,.13), transparent 35%),
+        linear-gradient(180deg, #0b0f16 0%, #050608 100%);
+    }
+
+    .dynamic-island {
+      width: 126px;
+      height: 36px;
+      border-radius: 999px;
+      background: #010203;
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+      display: none;
+    }
+
+    @media (min-width: 700px) {
+      body { padding: 26px 0; }
+      .app { border: 10px solid #171a20; border-radius: 56px; box-shadow: var(--shadow); min-height: 852px; height: 852px; overflow-y: auto; scrollbar-width: none; }
+      .app::-webkit-scrollbar { display: none; }
+      .dynamic-island { display: block; position: absolute; top: 38px; }
+      .iphone-frame { align-items: flex-start; }
+    }
+
+    .status-space { height: 26px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 17px;
+      background: linear-gradient(135deg, var(--green), var(--mint));
+      color: #071009; display: grid; place-items: center;
+      font-size: 25px; font-weight: 950;
+      box-shadow: 0 16px 38px rgba(200,255,56,.22);
+    }
+    .brand h1 { margin: 0; font-size: 32px; letter-spacing: -.08em; line-height: .9; font-weight: 950; }
+    .brand p { margin: 4px 0 0; color: var(--sub); font-size: 11px; font-weight: 650; letter-spacing: .01em; }
+
+    .profile-dot {
+      width: 43px; height: 43px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+      border: 1px solid var(--line);
+      color: var(--green); font-weight: 900;
+    }
+
+    .page { display: none; animation: fade .18s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity:.45; transform: translateY(4px); } to { opacity:1; transform: translateY(0); } }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 36px;
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(200,255,56,.22), rgba(71,255,182,.08) 52%, rgba(115,167,255,.08)),
+        rgba(255,255,255,.06);
+      border: 1px solid rgba(200,255,56,.22);
+      margin-bottom: 12px;
+    }
+    .hero:after {
+      content: ""; position: absolute; width: 190px; height: 190px; right: -72px; top: -80px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,255,56,.25), transparent 65%);
+    }
+    .kicker { color: var(--green); font-size: 12px; font-weight: 950; letter-spacing: .02em; margin-bottom: 12px; }
+    .hero h2 { margin: 0; max-width: 275px; font-size: 35px; line-height: .98; letter-spacing: -.075em; font-weight: 950; }
+    .hero p { margin: 12px 0 0; max-width: 285px; color: rgba(247,248,251,.7); font-size: 14px; line-height: 1.55; }
+
+    .primary-row { display: grid; grid-template-columns: 1.15fr .85fr; gap: 10px; margin: 12px 0 14px; }
+    .big-action, .ghost-action {
+      border: 0; border-radius: 24px; padding: 17px 14px; min-height: 66px; font-weight: 950; letter-spacing: -.04em;
+    }
+    .big-action { background: var(--green); color: #071009; box-shadow: 0 14px 35px rgba(200,255,56,.14); }
+    .ghost-action { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; }
+    .metric {
+      background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 14px 11px; min-height: 88px;
+      backdrop-filter: blur(18px);
+    }
+    .metric b { display: block; font-size: 23px; letter-spacing: -.06em; }
+    .metric small { display: block; margin-top: 7px; color: var(--sub); font-size: 11px; line-height: 1.25; font-weight: 700; }
+
+    .section { margin-top: 23px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; margin: 0 3px 11px; }
+    .section-head h3 { margin: 0; font-size: 20px; letter-spacing: -.055em; }
+    .section-head button, .link-btn { border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 900; }
+
+    .routine-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+    .routine-tab {
+      border: 1px solid var(--line); background: rgba(255,255,255,.055); color: var(--sub);
+      border-radius: 19px; padding: 13px 6px; font-size: 13px; font-weight: 900;
+    }
+    .routine-tab.active { color: #071009; background: var(--green); border-color: transparent; }
+
+    .routine-card, .glass-card {
+      border-radius: 28px; background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(18px); overflow: hidden;
+    }
+    .routine-title { padding: 16px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+    .routine-title b { font-size: 18px; letter-spacing: -.05em; }
+    .routine-title span { color: var(--sub); font-size: 12px; font-weight: 800; }
+
+    .exercise { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.07); }
+    .exercise:first-of-type { border-top: 0; }
+    .check {
+      width: 28px; height: 28px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(0,0,0,.15); color: transparent;
+      display: grid; place-items: center; font-weight: 950;
+    }
+    .exercise.done .check { background: var(--green); color: #071009; border-color: transparent; }
+    .ex-name { font-size: 14px; font-weight: 850; margin-bottom: 4px; }
+    .ex-detail { color: var(--sub); font-size: 12px; font-weight: 650; }
+    .set-pill { color: var(--green); background: rgba(200,255,56,.1); padding: 7px 9px; border-radius: 999px; font-size: 11px; font-weight: 950; }
+
+    .timer-card { border-radius: 32px; padding: 18px; background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.05)); border: 1px solid var(--line); }
+    .timer-time { font-size: 52px; line-height: .95; letter-spacing: -.08em; font-weight: 950; margin: 6px 0 14px; }
+    .timer-sub { color: var(--sub); font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; gap: 10px; }
+    .timer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .timer-actions button { border: 0; border-radius: 20px; padding: 14px; font-weight: 950; }
+    .start { background: var(--green); color: #071009; }
+    .end { background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--line) !important; }
+
+    .field-card { padding: 16px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); }
+    label { display: block; color: var(--sub); font-size: 12px; font-weight: 900; margin: 14px 0 7px; }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%; border: 1px solid rgba(255,255,255,.13); background: rgba(0,0,0,.24); color: var(--text);
+      border-radius: 18px; padding: 14px; outline: none; font-size: 15px;
+    }
+    textarea { min-height: 78px; resize: vertical; line-height: 1.5; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .save { width: 100%; border: 0; border-radius: 20px; padding: 16px; margin-top: 16px; background: var(--green); color:#071009; font-weight: 950; font-size: 16px; }
+
+    .calendar-card { padding: 14px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-head b { font-size: 17px; letter-spacing: -.04em; }
+    .cal-head button { width: 34px; height: 34px; border-radius: 13px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); }
+    .week, .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .week span { text-align: center; color: var(--dim); font-size: 10px; font-weight: 900; padding-bottom: 7px; }
+    .day {
+      height: 42px; border-radius: 14px; background: rgba(255,255,255,.045); color: var(--sub); display: grid; place-items: center; font-size: 12px; font-weight: 900;
+      position: relative;
+    }
+    .day.blank { background: transparent; }
+    .day.today { outline: 1px solid var(--green); color: var(--text); }
+    .day.done { background: linear-gradient(135deg, var(--green), var(--mint)); color: #071009; }
+    .day.push:after { content:"P"; position:absolute; bottom:3px; font-size:8px; }
+    .day.pull:after { content:"U"; position:absolute; bottom:3px; font-size:8px; }
+    .day.legs:after { content:"L"; position:absolute; bottom:3px; font-size:8px; }
+
+    .weight-hero { padding: 20px; border-radius: 32px; background: linear-gradient(135deg, rgba(115,167,255,.18), rgba(200,255,56,.08)); border: 1px solid var(--line); }
+    .weight-main { font-size: 54px; line-height: .95; font-weight: 950; letter-spacing: -.08em; }
+    .weight-main small { font-size: 18px; color: var(--sub); }
+    .bar { height: 12px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 15px; }
+    .bar i { display:block; height:100%; width:0%; background: linear-gradient(90deg, var(--green), var(--mint)); border-radius:999px; }
+    .weight-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:9px; margin-top: 10px; }
+
+    .record { padding: 15px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); margin-bottom: 10px; }
+    .record-top { display:flex; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .record-date { color: var(--green); font-size:12px; font-weight:950; }
+    .record-title { font-size:18px; font-weight:950; letter-spacing:-.05em; }
+    .chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+    .chip { padding:7px 9px; border-radius:999px; background:rgba(255,255,255,.07); color:rgba(255,255,255,.86); font-size:11px; font-weight:850; }
+    .note { color:var(--sub); font-size:13px; line-height:1.48; margin-top:10px; }
+    .record-actions { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:12px; }
+    .mini { border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--text); border-radius:15px; padding:10px; font-size:12px; font-weight:900; }
+    .mini.danger { color:var(--red); }
+
+    .story-wrap { display:flex; justify-content:center; }
+    .story {
+      width: 330px; height: 586px; border-radius: 34px; overflow: hidden; position: relative;
+      background:
+        radial-gradient(circle at 25% 15%, rgba(200,255,56,.35), transparent 30%),
+        radial-gradient(circle at 80% 45%, rgba(71,255,182,.18), transparent 35%),
+        linear-gradient(180deg, #111823, #050608 75%);
+      border: 1px solid rgba(255,255,255,.13);
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      padding: 24px;
+    }
+    .story-brand { display:flex; justify-content:space-between; align-items:center; }
+    .story-brand b { font-size:24px; letter-spacing:-.08em; }
+    .story-brand span { color:var(--green); font-size:12px; font-weight:950; }
+    .story-big { position:absolute; left:24px; right:24px; top:112px; font-size:58px; line-height:.88; letter-spacing:-.09em; font-weight:950; }
+    .story-grid { position:absolute; left:24px; right:24px; bottom:118px; display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .story-box { padding:13px; min-height:76px; border-radius:20px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.1); backdrop-filter: blur(10px); }
+    .story-box small { display:block; color:var(--sub); font-size:10px; font-weight:900; margin-bottom:6px; }
+    .story-box b { font-size:18px; letter-spacing:-.05em; }
+    .story-quote { position:absolute; left:24px; right:24px; bottom:26px; color:rgba(255,255,255,.86); font-size:14px; line-height:1.45; }
+    .story-buttons { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:14px; }
+    .story-buttons button { border:0; border-radius:18px; padding:14px; font-weight:950; }
+
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      width: min(361px, calc(100% - 24px)); height: 72px; border-radius: 28px;
+      background: rgba(18,22,30,.82); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(24px);
+      display:grid; grid-template-columns: repeat(5,1fr); z-index:80; box-shadow: 0 16px 60px rgba(0,0,0,.35);
+    }
+    .nav { border:0; background:transparent; color:var(--dim); font-size:9.5px; font-weight:900; }
+    .nav span { display:block; font-size:21px; margin-bottom:3px; }
+    .nav.active { color: var(--green); }
+
+    .toast {
+      position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-120px);
+      background: rgba(200,255,56,.96); color:#071009; padding:12px 16px; border-radius:999px; font-size:13px; font-weight:950;
+      z-index:120; transition:.28s ease; box-shadow:0 12px 40px rgba(0,0,0,.35); white-space:nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty { padding: 24px; text-align:center; color:var(--sub); border:1px dashed rgba(255,255,255,.17); border-radius:24px; line-height:1.55; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="iphone-frame">
+    <div class="toast" id="toast">saved</div>
+    <main class="app">
+      <div class="dynamic-island"></div>
+      <div class="status-space"></div>
+      <header class="topbar">
+        <div class="brand"><div class="logo">m</div><div><h1>move</h1><p>train · track · prove</p></div></div>
+        <div class="profile-dot">JW</div>
+      </header>
+
+      <section class="page active" id="home">
+        <div class="hero">
+          <div class="kicker" id="todayKicker">TODAY</div>
+          <h2>몸은 기록한 만큼 바뀐다.</h2>
+          <p>3분할 루틴, 시간, 세트 체크, 몸무게 변화, 인스타 인증까지 한 화면에서 관리하세요.</p>
+        </div>
+        <div class="primary-row">
+          <button class="big-action" onclick="startToday()">오늘 운동 시작</button>
+          <button class="ghost-action" onclick="showPage('routine')">루틴 보기</button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><b id="mStreak">0</b><small>연속 운동일</small></div>
+          <div class="metric"><b id="mWeight">-</b><small>최근 체중 kg</small></div>
+          <div class="metric"><b id="mMinutes">0</b><small>이번 달 운동분</small></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h3>이번 달 캘린더</h3><button onclick="showPage('calendar')">전체</button></div>
+          <div class="calendar-card"><div class="cal-head"><button onclick="moveMonth(-1)">‹</button><b id="calTitleHome"></b><button onclick="moveMonth(1)">›</button></div><div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="days" id="calendarHome"></div></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h3>최근 운동 기록</h3><button onclick="showPage('history')">보기</button></div>
+          <div id="recentRecords"></div>
+        </div>
+      </section>
+
+      <section class="page" id="routine">
+        <div class="section-head"><h3>오늘 루틴</h3><button onclick="completeWorkout()">저장</button></div>
+        <div class="routine-tabs">
+          <button class="routine-tab active" data-routine="push" onclick="setRoutine('push')">밀기</button>
+          <button class="routine-tab" data-routine="pull" onclick="setRoutine('pull')">당기기</button>
+          <button class="routine-tab" data-routine="legs" onclick="setRoutine('legs')">하체</button>
+        </div>
+
+        <div class="timer-card">
+          <div class="timer-sub"><span id="timerStatus">운동 대기중</span><span id="timerDate"></span></div>
+          <div class="timer-time" id="timerDisplay">00:00</div>
+          <div class="timer-sub"><span>시작 <b id="startTimeText">--:--</b></span><span>종료 <b id="endTimeText">--:--</b></span></div>
+          <div class="timer-actions"><button class="start" onclick="startTimer()">START</button><button class="end" onclick="stopTimer()">FINISH</button></div>
+        </div>
+
+        <div class="section">
+          <div class="routine-card"><div class="routine-title"><b id="routineTitle">밀기 루틴</b><span id="routineCount">0/0 완료</span></div><div id="exerciseList"></div></div>
+        </div>
+
+        <div class="section field-card">
+          <label>오늘 체중</label><input type="number" id="todayWeight" step="0.1" placeholder="예: 87.5" />
+          <div class="two"><div><label>컨디션</label><select id="todayMood"><option>🔥 좋음</option><option>💪 최고</option><option>🙂 보통</option><option>😮‍💨 힘듦</option></select></div><div><label>강도</label><select id="todayIntensity"><option>보통</option><option>강함</option><option>매우 강함</option><option>가볍게</option></select></div></div>
+          <label>오늘의 한 줄</label><textarea id="todayNote" placeholder="예: 오늘은 포기하지 않았다. 내일도 move."></textarea>
+          <button class="save" onclick="completeWorkout()">오늘 운동 저장</button>
+        </div>
+      </section>
+
+      <section class="page" id="body">
+        <div class="section-head"><h3>몸무게 관리</h3><button onclick="showPage('routine')">입력</button></div>
+        <div class="weight-hero">
+          <div class="kicker">BODY TRACKING</div>
+          <div class="weight-main"><span id="bodyCurrent">-</span><small> kg</small></div>
+          <p style="color:var(--sub);line-height:1.5;margin:10px 0 0;font-size:14px;">목표 체중까지의 변화를 매일 기록하세요.</p>
+          <div class="bar"><i id="progressBar"></i></div>
+          <div class="weight-grid">
+            <div class="metric"><b id="bodyStart">-</b><small>시작 체중</small></div>
+            <div class="metric"><b>80</b><small>목표 체중</small></div>
+            <div class="metric"><b id="bodyLost">-</b><small>감량 변화</small></div>
+          </div>
+        </div>
+        <div class="section"><div class="section-head"><h3>체중 기록</h3></div><div id="weightRecords"></div></div>
+      </section>
+
+      <section class="page" id="calendarPage">
+        <div class="section-head"><h3>운동 캘린더</h3><button onclick="showPage('routine')">기록</button></div>
+        <div class="calendar-card"><div class="cal-head"><button onclick="moveMonth(-1)">‹</button><b id="calTitleFull"></b><button onclick="moveMonth(1)">›</button></div><div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="days" id="calendarFull"></div></div>
+        <div class="section"><div class="section-head"><h3>월간 요약</h3></div><div class="metrics"><div class="metric"><b id="monthCount">0</b><small>운동 횟수</small></div><div class="metric"><b id="monthPush">0</b><small>밀기</small></div><div class="metric"><b id="monthPullLegs">0</b><small>당기기+하체</small></div></div></div>
+      </section>
+
+      <section class="page" id="history">
+        <div class="section-head"><h3>전체 기록</h3><button onclick="exportData()">백업</button></div>
+        <div id="historyRecords"></div>
+      </section>
+
+      <section class="page" id="share">
+        <div class="section-head"><h3>인스타 인증</h3><button onclick="copyCaption()">문구복사</button></div>
+        <div class="story-wrap"><div class="story" id="storyCard"><div class="story-brand"><b>move</b><span id="storyDate">TODAY</span></div><div class="story-big">DAY<br/><span id="storyDay">01</span></div><div class="story-grid"><div class="story-box"><small>ROUTINE</small><b id="storyRoutine">-</b></div><div class="story-box"><small>TIME</small><b id="storyTime">0 MIN</b></div><div class="story-box"><small>WEIGHT</small><b id="storyWeight">- KG</b></div><div class="story-box"><small>DONE</small><b id="storyDone">0/0</b></div></div><div class="story-quote" id="storyQuote">“오늘도 움직이면 내일은 달라진다.”</div></div></div>
+        <div class="story-buttons"><button class="start" onclick="copyCaption()">캡션 복사</button><button class="end" onclick="toast('스크린샷 후 스토리에 올리세요')">저장 안내</button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav active" onclick="showPage('home')"><span>⌂</span>Home</button>
+      <button class="nav" onclick="showPage('routine')"><span>＋</span>Train</button>
+      <button class="nav" onclick="showPage('body')"><span>◌</span>Body</button>
+      <button class="nav" onclick="showPage('calendar')"><span>▦</span>Cal</button>
+      <button class="nav" onclick="showPage('share')"><span>◉</span>Proof</button>
+    </nav>
+  </div>
+
+  <script>
+    const KEY = 'move_pro_2026_records';
+    const ROUTINE_KEY = 'move_pro_2026_session';
+    const TARGET_WEIGHT = 80;
+    const START_WEIGHT = 100;
+
+    const routines = {
+      push: { label:'밀기', color:'push', exercises:[
+        ['플라이', '33kg · 12개 · 3세트'], ['벤치프레스', '15kg · 8개 · 3세트'], ['숄더프레스', '14kg · 3세트'], ['사이드 레터럴 레이즈', '8kg · 3세트'], ['삼두 오버헤드', '20kg · 3세트'], ['삼두 푸시다운', '15kg · 3세트'], ['딥스', '가능 개수 · 3세트']
+      ]},
+      pull: { label:'당기기', color:'pull', exercises:[
+        ['턱걸이', '가능 개수 · 3세트'], ['케이블 로우', '40kg · 14~20개 · 3세트'], ['랫풀다운', '40kg · 14~20개 · 3세트'], ['이두 컬', '20kg · 16개 · 3세트'], ['어깨 후면', '앉아서 앞으로 기대기 · 30kg · 3세트']
+      ]},
+      legs: { label:'하체', color:'legs', exercises:[
+        ['스쿼트', '20kg · 8개 · 3세트'], ['라잉 레그컬', '40kg · 3세트'], ['레그 익스텐션', '50kg · 3세트']
+      ]}
+    };
+
+    let records = JSON.parse(localStorage.getItem(KEY) || '[]');
+    let session = JSON.parse(localStorage.getItem(ROUTINE_KEY) || '{}');
+    let selectedRoutine = session.routine || 'push';
+    let checked = new Set(session.checked || []);
+    let timerInterval = null;
+    let viewMonth = new Date();
+
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2,'0');
+    const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+    const fmt = date => date ? date.replaceAll('-', '.') : '-';
+    const timeNow = () => `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+    const routineLabel = key => routines[key]?.label || '-';
+    const save = () => localStorage.setItem(KEY, JSON.stringify(records));
+    const saveSession = () => localStorage.setItem(ROUTINE_KEY, JSON.stringify({...session, routine:selectedRoutine, checked:[...checked]}));
+
+    function toast(msg) { const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1500); }
+
+    function showPage(page) {
+      const id = page === 'calendar' ? 'calendarPage' : page;
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      $(id).classList.add('active');
+      const order = ['home','routine','body','calendar','share'];
+      document.querySelectorAll('.nav').forEach((b,i)=>b.classList.toggle('active', order[i]===page));
+      render();
+    }
+
+    function startToday() { setRoutine(autoNextRoutine()); showPage('routine'); startTimer(); }
+    function autoNextRoutine() { const last = records[0]?.routine; if(!last) return 'push'; return last==='push'?'pull':last==='pull'?'legs':'push'; }
+
+    function setRoutine(key) {
+      selectedRoutine = key; checked = new Set(); session = {...session, routine:key, checked:[]}; saveSession();
+      document.querySelectorAll('.routine-tab').forEach(b=>b.classList.toggle('active', b.dataset.routine===key));
+      renderRoutine();
+    }
+
+    function renderRoutine() {
+      const r = routines[selectedRoutine];
+      $('routineTitle').textContent = `${r.label} 루틴`;
+      $('routineCount').textContent = `${checked.size}/${r.exercises.length} 완료`;
+      $('exerciseList').innerHTML = r.exercises.map((ex,i)=>`<div class="exercise ${checked.has(i)?'done':''}" onclick="toggleExercise(${i})"><div class="check">✓</div><div><div class="ex-name">${ex[0]}</div><div class="ex-detail">${ex[1]}</div></div><div class="set-pill">3 SET</div></div>`).join('');
+      document.querySelectorAll('.routine-tab').forEach(b=>b.classList.toggle('active', b.dataset.routine===selectedRoutine));
+    }
+
+    function toggleExercise(i) { checked.has(i) ? checked.delete(i) : checked.add(i); saveSession(); renderRoutine(); }
+
+    function startTimer() {
+      if(!session.startAt) { session.startAt = new Date().toISOString(); session.startText = timeNow(); session.endAt = null; session.endText = null; }
+      saveSession(); tick(); clearInterval(timerInterval); timerInterval = setInterval(tick,1000); toast('운동 시작');
+    }
+    function stopTimer() { if(!session.startAt) return toast('먼저 START를 눌러주세요'); session.endAt = new Date().toISOString(); session.endText = timeNow(); saveSession(); tick(); toast('운동 종료 체크'); }
+    function tick() {
+      const start = session.startAt ? new Date(session.startAt) : null; const end = session.endAt ? new Date(session.endAt) : new Date();
+      const sec = start ? Math.max(0, Math.floor((end-start)/1000)) : 0;
+      $('timerDisplay').textContent = `${pad(Math.floor(sec/60))}:${pad(sec%60)}`;
+      $('timerStatus').textContent = start ? (session.endAt ? '운동 완료 대기' : '운동 진행중') : '운동 대기중';
+      $('startTimeText').textContent = session.startText || '--:--'; $('endTimeText').textContent = session.endText || '--:--';
+      $('timerDate').textContent = fmt(todayISO());
+    }
+
+    function completeWorkout() {
+      const r = routines[selectedRoutine];
+      const start = session.startAt ? new Date(session.startAt) : new Date();
+      const end = session.endAt ? new Date(session.endAt) : new Date();
+      const minutes = Math.max(1, Math.round((end-start)/60000));
+      const record = {
+        id: Date.now(), date: todayISO(), routine:selectedRoutine, routineLabel:r.label,
+        exercises:r.exercises.map((e,i)=>({name:e[0], detail:e[1], done:checked.has(i)})),
+        doneCount: checked.size, totalCount: r.exercises.length,
+        startAt: session.startText || timeNow(), endAt: session.endText || timeNow(), minutes,
+        weight: $('todayWeight').value ? Number($('todayWeight').value) : '', mood:$('todayMood').value, intensity:$('todayIntensity').value,
+        note:$('todayNote').value.trim() || '오늘도 움직였다. 그것만으로 충분하다.'
+      };
+      const existing = records.findIndex(x=>x.date===record.date);
+      if(existing >= 0 && !confirm('오늘 기록이 이미 있습니다. 덮어쓸까요?')) return;
+      if(existing >= 0) records[existing] = record; else records.unshift(record);
+      records.sort((a,b)=>b.date.localeCompare(a.date)); save();
+      session = {}; checked = new Set(); localStorage.removeItem(ROUTINE_KEY); clearInterval(timerInterval);
+      $('todayWeight').value=''; $('todayNote').value='';
+      toast('오늘 운동 저장 완료'); render(); showPage('share');
+    }
+
+    function renderStats() {
+      $('todayKicker').textContent = `TODAY · ${fmt(todayISO())}`;
+      const monthKey = `${viewMonth.getFullYear()}-${pad(viewMonth.getMonth()+1)}`;
+      const monthRecords = records.filter(r=>r.date.startsWith(monthKey));
+      const latestWeight = records.find(r=>r.weight);
+      $('mWeight').textContent = latestWeight ? latestWeight.weight : '-';
+      $('mMinutes').textContent = monthRecords.reduce((s,r)=>s+(r.minutes||0),0);
+      $('mStreak').textContent = streak();
+      $('monthCount').textContent = monthRecords.length;
+      $('monthPush').textContent = monthRecords.filter(r=>r.routine==='push').length;
+      $('monthPullLegs').textContent = monthRecords.filter(r=>r.routine==='pull'||r.routine==='legs').length;
+    }
+
+    function streak() {
+      const dates = new Set(records.map(r=>r.date)); let c=0; let d=new Date(todayISO()+'T00:00:00');
+      while(dates.has(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`)) { c++; d.setDate(d.getDate()-1); }
+      return c;
+    }
+
+    function renderCalendar(targetId, titleId) {
+      const y=viewMonth.getFullYear(), m=viewMonth.getMonth();
+      $(titleId).textContent = `${y}년 ${m+1}월`;
+      const first = new Date(y,m,1).getDay(), last = new Date(y,m+1,0).getDate();
+      const map = Object.fromEntries(records.map(r=>[r.date,r]));
+      let html = ''.padStart(first, ' ').split('').map(()=>'<div class="day blank"></div>').join('');
+      for(let d=1; d<=last; d++){
+        const iso = `${y}-${pad(m+1)}-${pad(d)}`; const rec=map[iso];
+        html += `<div class="day ${iso===todayISO()?'today':''} ${rec?'done '+rec.routine:''}">${d}</div>`;
+      }
+      $(targetId).innerHTML = html;
+    }
+    function moveMonth(n){ viewMonth.setMonth(viewMonth.getMonth()+n); render(); }
+
+    function recHTML(r) {
+      const done = `${r.doneCount}/${r.totalCount}`;
+      return `<article class="record"><div class="record-top"><div><div class="record-date">${fmt(r.date)}</div><div class="record-title">${r.routineLabel} · ${done}</div></div><span class="chip">${r.minutes} min</span></div><div class="chips"><span class="chip">${r.startAt} - ${r.endAt}</span><span class="chip">${r.weight? r.weight+'kg':'체중 없음'}</span><span class="chip">${r.mood}</span><span class="chip">${r.intensity}</span></div><div class="note">${escape(r.note)}</div><div class="record-actions"><button class="mini" onclick="loadRecordToStory(${r.id})">인증</button><button class="mini danger" onclick="deleteRecord(${r.id})">삭제</button></div></article>`;
+    }
+    function renderRecords(){
+      $('recentRecords').innerHTML = records.length ? records.slice(0,3).map(recHTML).join('') : '<div class="empty">아직 기록이 없습니다.<br>오늘 첫 move를 시작하세요.</div>';
+      $('historyRecords').innerHTML = records.length ? records.map(recHTML).join('') : '<div class="empty">운동 기록이 여기에 쌓입니다.</div>';
+    }
+    function deleteRecord(id){ if(!confirm('삭제할까요?')) return; records=records.filter(r=>r.id!==id); save(); toast('삭제 완료'); render(); }
+
+    function renderBody(){
+      const weights = records.filter(r=>r.weight).map(r=>r.weight);
+      const current = weights[0] || '-'; const first = weights[weights.length-1] || START_WEIGHT;
+      $('bodyCurrent').textContent = current; $('bodyStart').textContent = first;
+      $('bodyLost').textContent = current==='-' ? '-' : (Number(current)-Number(first)).toFixed(1);
+      const progress = current==='-' ? 0 : Math.min(100, Math.max(0, ((START_WEIGHT-current)/(START_WEIGHT-TARGET_WEIGHT))*100));
+      $('progressBar').style.width = progress + '%';
+      $('weightRecords').innerHTML = records.filter(r=>r.weight).length ? records.filter(r=>r.weight).map(r=>`<article class="record"><div class="record-date">${fmt(r.date)}</div><div class="record-title">${r.weight}kg</div><div class="chips"><span class="chip">${r.routineLabel}</span><span class="chip">${r.mood}</span></div></article>`).join('') : '<div class="empty">체중을 입력하면 변화가 표시됩니다.</div>';
+    }
+
+    let storyRecordId = null;
+    function latestRecord(){ return records.find(r=>r.id===storyRecordId) || records[0]; }
+    function loadRecordToStory(id){ storyRecordId=id; showPage('share'); renderStory(); }
+    function renderStory(){
+      const r=latestRecord(); if(!r) return;
+      $('storyDate').textContent = fmt(r.date); $('storyDay').textContent = pad(records.length);
+      $('storyRoutine').textContent = r.routineLabel; $('storyTime').textContent = `${r.minutes} MIN`; $('storyWeight').textContent = r.weight ? `${r.weight} KG` : '- KG'; $('storyDone').textContent = `${r.doneCount}/${r.totalCount}`; $('storyQuote').textContent = `“${r.note}”`;
+    }
+    function copyCaption(){ const r=latestRecord(); if(!r) return toast('복사할 기록 없음'); const text=`move proof\n${fmt(r.date)}\n${r.routineLabel} 루틴 완료 ${r.doneCount}/${r.totalCount}\n운동시간 ${r.minutes}분 (${r.startAt}-${r.endAt})\n체중 ${r.weight || '-'}kg\n${r.note}\n#move #헬스기록 #운동인증 #오운완`; navigator.clipboard.writeText(text).then(()=>toast('인스타 문구 복사 완료')); }
+    function exportData(){ const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`move-backup-${todayISO()}.json`; a.click(); }
+    function escape(s){ return String(s||'').replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+    function render(){ renderStats(); renderRoutine(); renderCalendar('calendarHome','calTitleHome'); renderCalendar('calendarFull','calTitleFull'); renderRecords(); renderBody(); renderStory(); tick(); }
+    render(); if(session.startAt && !session.endAt) timerInterval=setInterval(tick,1000);
+  </script>
+</body>
+</html>
